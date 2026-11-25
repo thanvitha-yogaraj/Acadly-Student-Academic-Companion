@@ -1,0 +1,56 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>My Subjects</h1>
+
+<section class="card">
+    <h2>Add Subject</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit" class="primary">
+            Add Subject
+        </button>
+    </form>
+</section>
+
+<div class="card">
+    <h2>My Subject List</h2>
+
+    {% for s in subjects %}
+        <div class="subject-item" style="display:flex; justify-content:space-between; align-items:center; gap:15px; padding:12px 0; border-bottom:1px solid #eee;">
+
+            <div>
+                <strong>{{ s.name }}</strong>
+
+                {% if s.code %}
+                    <span class="muted"> · {{ s.code }}</span>
+                {% endif %}
+
+                <span class="muted"> · {{ s.credits }} credits</span>
+            </div>
+
+            <form method="post"
+                  action="{% url 'delete_subject' s.id %}"
+                  onsubmit="return confirm('Are you sure you want to permanently delete {{ s.name|escapejs }}? Its linked marks, attendance, resources and timetable records will also be deleted.');">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        style="background:#dc3545; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer;">
+                    Delete
+                </button>
+            </form>
+
+        </div>
+
+    {% empty %}
+        <p class="muted">No subjects added yet.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

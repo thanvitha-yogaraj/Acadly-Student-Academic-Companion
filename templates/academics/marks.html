@@ -1,0 +1,508 @@
+
+{% extends "base.html" %}
+
+{% block title %}Internal Marks | Acadly{% endblock %}
+
+{% block content %}
+
+<style>
+.marks-page {
+    padding: 10px 0 30px;
+}
+
+.marks-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.marks-header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.marks-subtitle {
+    color: #777;
+    margin-top: 6px;
+}
+
+.marks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.mark-card {
+    background: white;
+    border: 1px solid #e8eaf0;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.mark-card h3 {
+    margin: 0 0 5px;
+    font-size: 19px;
+}
+
+.subject-code {
+    color: #777;
+    font-size: 13px;
+}
+
+.mark-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 12px 0;
+}
+
+.completed {
+    background: #e2f8eb;
+    color: #16834b;
+}
+
+.in-progress {
+    background: #fff2d9;
+    color: #a66b00;
+}
+
+.pending {
+    background: #edf0f5;
+    color: #687386;
+}
+
+.assessment-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0 7px;
+}
+
+.assessment-row strong {
+    font-size: 14px;
+}
+
+.assessment-row span {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.progress-track {
+    height: 8px;
+    background: #edf0f5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #6c63d9;
+    border-radius: 20px;
+}
+
+.mark-summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.summary-box {
+    background: #f7f7fc;
+    padding: 13px;
+    border-radius: 10px;
+}
+
+.summary-box small {
+    color: #777;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.summary-box strong {
+    font-size: 21px;
+}
+
+.mark-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 17px;
+}
+
+.mark-actions button,
+.mark-actions a {
+    padding: 8px 13px;
+    border-radius: 7px;
+    border: none;
+    text-decoration: none;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #eeeaff;
+    color: #5145b8;
+}
+
+.delete-btn {
+    background: #ffe8e8;
+    color: #c62828;
+}
+
+.mark-form {
+    border-top: 1px solid #eee;
+    margin-top: 17px;
+    padding-top: 15px;
+}
+
+.mark-form label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.mark-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.save-btn {
+    background: #6258ce;
+    color: white;
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.section-title {
+    margin: 30px 0 15px;
+    font-size: 21px;
+}
+
+.empty-message {
+    color: #888;
+    font-size: 13px;
+}
+
+@media(max-width: 700px) {
+    .marks-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="marks-page">
+
+    <div class="marks-header">
+        <div>
+            <h1>Subject Performance</h1>
+            <p class="marks-subtitle">
+                Track your internal marks and academic progress.
+            </p>
+        </div>
+    </div>
+
+    <div class="marks-grid">
+
+        {% for row in subject_rows %}
+
+        <div class="mark-card">
+
+            <h3>{{ row.subject.name }}</h3>
+
+            <div class="subject-code">
+                {{ row.subject.code|default:"Subject" }}
+                · {{ row.subject.credits }} Credits
+            </div>
+
+            {% if row.is_mini_project %}
+
+                {% if row.project_mark %}
+                    <span class="mark-status completed">Completed</span>
+                {% else %}
+                    <span class="mark-status pending">Pending</span>
+                {% endif %}
+
+                <div class="assessment-row">
+                    <strong>Mini Project</strong>
+                    <span>
+                        {% if row.project_mark %}
+                            {{ row.project_mark.marks_obtained|floatformat:1 }} / 100
+                        {% else %}
+                            Not entered
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width:{% if row.project_mark %}{{ row.project_mark.marks_obtained }}{% else %}0{% endif %}%">
+                    </div>
+                </div>
+
+                <div class="mark-form">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="subject_id" value="{{ row.subject.id }}">
+                        <input type="hidden" name="assessment" value="Mini Project">
+
+                        <label>Enter marks (out of 100)</label>
+                        <input type="number" name="marks_obtained"
+                               min="0" max="100" step="0.01"
+                               value="{% if row.project_mark %}{{ row.project_mark.marks_obtained }}{% endif %}"
+                               required>
+
+                        {% if row.project_mark %}
+                            <input type="hidden" name="mark_id" value="{{ row.project_mark.id }}">
+                        {% endif %}
+
+                        <button class="save-btn" type="submit">Save Marks</button>
+                    </form>
+                </div>
+
+                {% if row.project_mark %}
+                <div class="mark-actions">
+                    <a class="edit-btn"
+                       href="{% url 'edit_mark' row.project_mark.id %}">Edit</a>
+
+                    <form method="post"
+                          action="{% url 'delete_mark' row.project_mark.id %}"
+                          onsubmit="return confirm('Delete Mini Project marks?');">
+                        {% csrf_token %}
+                        <button class="delete-btn" type="submit">Delete</button>
+                    </form>
+                </div>
+                {% endif %}
+
+            {% elif row.is_lab %}
+
+                {% if row.lab_mark %}
+                    <span class="mark-status completed">Completed</span>
+                {% else %}
+                    <span class="mark-status pending">Pending</span>
+                {% endif %}
+
+                <div class="assessment-row">
+                    <strong>Lab Marks</strong>
+                    <span>
+                        {% if row.lab_mark %}
+                            {{ row.lab_mark.marks_obtained|floatformat:1 }} / {{ row.maximum }}
+                        {% else %}
+                            Not entered
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width:{% if row.lab_mark %}{% widthratio row.lab_mark.marks_obtained row.maximum 100 %}{% else %}0{% endif %}%">
+                    </div>
+                </div>
+
+                <div class="mark-form">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="subject_id" value="{{ row.subject.id }}">
+                        <input type="hidden" name="assessment" value="Lab">
+
+                        <label>Enter lab marks (out of {{ row.maximum }})</label>
+                        <input type="number" name="marks_obtained"
+                               min="0" max="{{ row.maximum }}" step="0.01"
+                               value="{% if row.lab_mark %}{{ row.lab_mark.marks_obtained }}{% endif %}"
+                               required>
+
+                        {% if row.lab_mark %}
+                            <input type="hidden" name="mark_id" value="{{ row.lab_mark.id }}">
+                        {% endif %}
+
+                        <button class="save-btn" type="submit">Save Marks</button>
+                    </form>
+                </div>
+
+                {% if row.lab_mark %}
+                <div class="mark-actions">
+                    <a class="edit-btn"
+                       href="{% url 'edit_mark' row.lab_mark.id %}">Edit</a>
+
+                    <form method="post"
+                          action="{% url 'delete_mark' row.lab_mark.id %}"
+                          onsubmit="return confirm('Delete lab marks?');">
+                        {% csrf_token %}
+                        <button class="delete-btn" type="submit">Delete</button>
+                    </form>
+                </div>
+                {% endif %}
+
+            {% else %}
+
+                {% if row.internal1 and row.internal2 %}
+                    <span class="mark-status completed">Completed</span>
+                {% elif row.internal1 or row.internal2 %}
+                    <span class="mark-status in-progress">In Progress</span>
+                {% else %}
+                    <span class="mark-status pending">Pending</span>
+                {% endif %}
+
+                <div class="assessment-row">
+                    <strong>Internal 1</strong>
+                    <span>
+                        {% if row.internal1 %}
+                            {{ row.internal1.marks_obtained|floatformat:1 }} / 25
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width:{% if row.internal1 %}{% widthratio row.internal1.marks_obtained 25 100 %}{% else %}0{% endif %}%">
+                    </div>
+                </div>
+
+                <div class="mark-form">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="subject_id" value="{{ row.subject.id }}">
+                        <input type="hidden" name="assessment" value="Internal 1">
+
+                        <label>Internal 1 marks (out of 25)</label>
+                        <input type="number" name="marks_obtained"
+                               min="0" max="25" step="0.01"
+                               value="{% if row.internal1 %}{{ row.internal1.marks_obtained }}{% endif %}"
+                               required>
+
+                        {% if row.internal1 %}
+                            <input type="hidden" name="mark_id" value="{{ row.internal1.id }}">
+                        {% endif %}
+
+                        <button class="save-btn" type="submit">Save Internal 1</button>
+                    </form>
+                </div>
+
+                <div class="assessment-row">
+                    <strong>Internal 2</strong>
+                    <span>
+                        {% if row.internal2 %}
+                            {{ row.internal2.marks_obtained|floatformat:1 }} / 25
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill"
+                         style="width:{% if row.internal2 %}{% widthratio row.internal2.marks_obtained 25 100 %}{% else %}0{% endif %}%">
+                    </div>
+                </div>
+
+                <div class="mark-form">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="subject_id" value="{{ row.subject.id }}">
+                        <input type="hidden" name="assessment" value="Internal 2">
+
+                        <label>Internal 2 marks (out of 25)</label>
+                        <input type="number" name="marks_obtained"
+                               min="0" max="25" step="0.01"
+                               value="{% if row.internal2 %}{{ row.internal2.marks_obtained }}{% endif %}"
+                               required>
+
+                        {% if row.internal2 %}
+                            <input type="hidden" name="mark_id" value="{{ row.internal2.id }}">
+                        {% endif %}
+
+                        <button class="save-btn" type="submit">Save Internal 2</button>
+                    </form>
+                </div>
+
+                <div class="mark-summary">
+                    <div class="summary-box">
+                        <small>Total / 50</small>
+                        <strong>
+                            {% if row.total != None %}
+                                {{ row.total|floatformat:1 }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="summary-box">
+                        <small>Average / 25</small>
+                        <strong>
+                            {% if row.average != None %}
+                                {{ row.average|floatformat:1 }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </strong>
+                    </div>
+                </div>
+
+                {% if row.low_average %}
+                    <p style="color:#c62828;font-size:13px;margin-top:12px;">
+                        Your average is low. Keep practising!
+                    </p>
+                {% endif %}
+
+                <div class="mark-actions">
+                    {% if row.internal1 %}
+                    <a class="edit-btn"
+                       href="{% url 'edit_mark' row.internal1.id %}">Edit Internal 1</a>
+
+                    <form method="post"
+                          action="{% url 'delete_mark' row.internal1.id %}"
+                          onsubmit="return confirm('Delete Internal 1 marks?');">
+                        {% csrf_token %}
+                        <button class="delete-btn" type="submit">Delete I1</button>
+                    </form>
+                    {% endif %}
+
+                    {% if row.internal2 %}
+                    <a class="edit-btn"
+                       href="{% url 'edit_mark' row.internal2.id %}">Edit Internal 2</a>
+
+                    <form method="post"
+                          action="{% url 'delete_mark' row.internal2.id %}"
+                          onsubmit="return confirm('Delete Internal 2 marks?');">
+                        {% csrf_token %}
+                        <button class="delete-btn" type="submit">Delete I2</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <div class="mark-card">
+            <p class="empty-message">
+                No subjects found. Upload and confirm your timetable or add subjects first.
+            </p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

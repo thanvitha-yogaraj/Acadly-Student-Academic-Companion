@@ -1,0 +1,26 @@
+# Environment variables
+.env
+
+# Virtual environments
+.venv/
+venv/
+
+# Database
+db.sqlite3
+
+# User uploads
+media/
+
+# Static files
+staticfiles/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db

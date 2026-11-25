@@ -1,0 +1,234 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Attendance | Acadly{% endblock %}
+
+{% block content %}
+
+<h1>Attendance Management</h1>
+
+<p class="muted">
+    Selected Date: {{ selected_date|date:"d M Y" }} |
+    {{ today_name }} |
+    Batch: {{ batch }}
+</p>
+
+<!-- DATE SELECTOR -->
+
+<div class="card" style="border: 2px solid #6476c8;">
+
+    <h2>📅 Change Attendance Date</h2>
+
+    <form method="GET" action="{% url 'attendance' %}"
+          style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+
+        <label for="date">
+            <strong>Select Date:</strong>
+        </label>
+<input
+    type="date"
+    name="date"
+    id="date"
+    value="{{ selected_date|date:'Y-m-d' }}"
+    onclick="this.showPicker()"
+    onkeydown="return false;"
+    required
+>
+        <button type="submit">View Classes</button>
+
+        <a href="{% url 'attendance' %}">Go to Today</a>
+
+    </form>
+</div>
+
+{% if not semester_active %}
+
+    <div class="notice">
+        The selected date is outside your configured semester dates.
+    </div>
+
+{% else %}
+
+<!-- SELECTED DATE CLASSES -->
+
+<div class="card">
+
+    <h2>Classes for {{ today_name }}</h2>
+
+    {% for entry in today_classes %}
+
+        <div class="card">
+
+            <h3>Period {{ entry.period }}</h3>
+
+            <p>
+                <strong>Scheduled Subject:</strong>
+                {{ entry.subject.name }}
+            </p>
+
+            <p>
+                <strong>Time:</strong>
+                {{ entry.start_time|time:"h:i A" }}
+                -
+                {{ entry.end_time|time:"h:i A" }}
+            </p>
+
+            {% if entry.swap %}
+
+                <p>
+                    <strong>Replacement Subject:</strong>
+                    {{ entry.actual_subject.name }}
+                </p>
+
+                <p style="color:orange;">
+                    Class Swapped
+                </p>
+
+            {% endif %}
+
+            {% if entry.attendance_record %}
+
+                {% if entry.attendance_record.status == "P" %}
+
+                    <p style="color:green;font-weight:bold;">
+                        Attendance: Present
+                    </p>
+
+                {% else %}
+
+                    <p style="color:red;font-weight:bold;">
+                        Attendance: Absent
+                    </p>
+
+                {% endif %}
+
+            {% else %}
+
+                <p>Attendance not marked yet.</p>
+
+            {% endif %}
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+
+                <!-- PRESENT -->
+
+                <form method="POST" action="{% url 'attendance' %}">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="entry_id" value="{{ entry.id }}">
+                    <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+                    <input type="hidden" name="status" value="P">
+
+                    <button type="submit">
+                        Present
+                    </button>
+                </form>
+
+                <!-- ABSENT -->
+
+                <form method="POST" action="{% url 'attendance' %}">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="entry_id" value="{{ entry.id }}">
+                    <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+                    <input type="hidden" name="status" value="A">
+
+                    <button type="submit">
+                        Absent
+                    </button>
+                </form>
+
+                <!-- SWAP CLASS -->
+
+                <form method="GET" action="{% url 'swap_class' %}">
+                    <input type="hidden" name="entry_id" value="{{ entry.id }}">
+                    <input type="hidden" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+
+                    <button type="submit">
+                        Swap Class
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>No classes scheduled for {{ today_name }}.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+
+<!-- ATTENDANCE SUMMARY -->
+
+<div class="card">
+
+    <h2>Subject Attendance Summary</h2>
+
+    {% if rows %}
+
+        <div style="overflow-x:auto;">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Present</th>
+                        <th>Total Classes</th>
+                        <th>Percentage</th>
+                        <th>Status</th>
+                        <th>Classes Needed</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in rows %}
+
+                        <tr>
+                            <td>{{ item.subject.name }}</td>
+                            <td>{{ item.attended }}</td>
+                            <td>{{ item.total }}</td>
+                            <td>{{ item.percentage }}%</td>
+
+                            <td>
+                                {% if item.safe %}
+                                    <span style="color:green;">Safe</span>
+                                {% elif item.alert %}
+                                    <span style="color:red;">Low Attendance</span>
+                                {% else %}
+                                    <span style="color:orange;">Warning</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.classes_needed > 0 %}
+                                    {{ item.classes_needed }}
+                                {% else %}
+                                    Target Reached
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <p>No attendance records available yet.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

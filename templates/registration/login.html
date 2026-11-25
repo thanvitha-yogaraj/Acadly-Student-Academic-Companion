@@ -1,0 +1,54 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Login | Acadly{% endblock %}
+
+{% block content %}
+
+<section class="form-card">
+
+    <h1>Welcome back!</h1>
+    <p class="muted">Log in to your academic space.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if form.errors %}
+        <p style="color: red;">
+            Invalid username or password. Please try again.
+        </p>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+
+        <p>
+            <label for="id_username">Username / Student ID</label>
+            {{ form.username }}
+        </p>
+
+        <p>
+            <label for="id_password">Password</label>
+            {{ form.password }}
+        </p>
+
+        <p style="text-align: right; margin-top: -8px;">
+            <a href="{% url 'password_reset' %}">
+                Forgot Password?
+            </a>
+        </p>
+
+        <button type="submit" class="primary">Login</button>
+    </form>
+
+    <p>
+        New here?
+        <a href="{% url 'register' %}">Create an account</a>
+    </p>
+
+</section>
+
+{% endblock %}

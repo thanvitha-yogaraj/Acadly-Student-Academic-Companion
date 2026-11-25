@@ -1,0 +1,253 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>SGPA Calculator</h1>
+
+<p class="muted">
+    Enter the grade point for each subject. Subject names and credits are loaded automatically.
+</p>
+
+<style>
+    .performance-label {
+        display: inline-block;
+        margin-top: 7px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .outstanding {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .excellent {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .good {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .average {
+        background: #ffedd5;
+        color: #c2410c;
+    }
+
+    .needs-improvement {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+</style>
+
+<section class="card">
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if subjects %}
+
+            <div class="table-responsive">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Credits</th>
+                            <th>Grade Point</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for subject in subjects %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ subject.code }}</strong>
+                                <br>
+                                <small>{{ subject.name }}</small>
+                            </td>
+
+                            <td>
+                                {{ subject.credits }}
+
+                                <input
+                                    type="hidden"
+                                    name="subject_ids"
+                                    value="{{ subject.id }}"
+                                >
+                            </td>
+
+                            <td>
+                                <input
+                                    type="number"
+                                    name="points"
+                                    min="0"
+                                    max="10"
+                                    step="0.1"
+                                    placeholder="0-10"
+                                    class="grade-point-input"
+                                    required
+                                >
+
+                                <div
+                                    class="performance-label-container"
+                                    aria-live="polite"
+                                ></div>
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+            <button type="submit" class="primary">
+                Calculate SGPA
+            </button>
+
+        {% else %}
+
+            <p>No credit-bearing subjects found.</p>
+            <p>Please confirm your timetable first.</p>
+
+        {% endif %}
+
+    </form>
+
+    {% if result != None %}
+
+        <hr>
+
+        <h2>Your SGPA: {{ result }}</h2>
+
+        <div
+            id="sgpa-performance"
+            data-sgpa="{{ result }}"
+            aria-live="polite"
+        ></div>
+
+    {% endif %}
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function getPerformance(points) {
+
+        if (points >= 9) {
+            return {
+                label: "Outstanding",
+                className: "outstanding"
+            };
+        }
+
+        if (points >= 8) {
+            return {
+                label: "Excellent",
+                className: "excellent"
+            };
+        }
+
+        if (points >= 7) {
+            return {
+                label: "Good",
+                className: "good"
+            };
+        }
+
+        if (points >= 6) {
+            return {
+                label: "Average",
+                className: "average"
+            };
+        }
+
+        return {
+            label: "Needs Improvement",
+            className: "needs-improvement"
+        };
+    }
+
+    // Subject-wise performance labels
+
+    const gradeInputs = document.querySelectorAll(
+        ".grade-point-input"
+    );
+
+    gradeInputs.forEach(function (input) {
+
+        input.addEventListener("input", function () {
+
+            const container = input.parentElement.querySelector(
+                ".performance-label-container"
+            );
+
+            const points = parseFloat(input.value);
+
+            container.innerHTML = "";
+
+            if (
+                input.value === "" ||
+                isNaN(points) ||
+                points < 0 ||
+                points > 10
+            ) {
+                return;
+            }
+
+            const performance = getPerformance(points);
+
+            const label = document.createElement("span");
+
+            label.className =
+                "performance-label " + performance.className;
+
+            label.textContent = performance.label;
+
+            container.appendChild(label);
+        });
+
+    });
+
+    // Overall SGPA performance label
+
+    const sgpaResult = document.getElementById(
+        "sgpa-performance"
+    );
+
+    if (sgpaResult) {
+
+        const sgpa = parseFloat(
+            sgpaResult.dataset.sgpa
+        );
+
+        if (!isNaN(sgpa) && sgpa >= 0 && sgpa <= 10) {
+
+            const performance = getPerformance(sgpa);
+
+            const label = document.createElement("span");
+
+            label.className =
+                "performance-label " + performance.className;
+
+            label.textContent =
+                performance.label + " Performance";
+
+            sgpaResult.appendChild(label);
+        }
+    }
+
+});
+</script>
+
+{% endblock %}

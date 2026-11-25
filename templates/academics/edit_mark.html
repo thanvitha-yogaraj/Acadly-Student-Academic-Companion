@@ -1,0 +1,17 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h1>Edit Internal Marks</h1>
+    <p>Update your obtained marks (out of 25).</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="primary">Update Marks</button>
+    </form>
+
+    <a href="{% url 'marks' %}">Back to Marks</a>
+</div>
+{% endblock %}

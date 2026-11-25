@@ -1,0 +1,146 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="semester-page">
+
+    <div class="semester-header">
+        <p class="semester-eyebrow">ACADEMIC CONFIGURATION</p>
+        <h1>Semester Settings</h1>
+        <p>Set up your semester and manage your academic calendar.</p>
+    </div>
+
+    <div class="semester-settings-card">
+
+        <div class="semester-card-heading">
+            <div class="semester-heading-icon">📅</div>
+            <div>
+                <h2>Semester Details</h2>
+                <p>Choose your semester and academic dates.</p>
+            </div>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="notice">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- SEMESTER DROPDOWN -->
+            <div class="semester-form-group">
+                <label for="id_semester_name">Select Semester</label>
+
+                <select
+                    name="semester_name"
+                    id="id_semester_name"
+                    required
+                >
+                    <option value="">Choose your semester</option>
+
+                    {% for number in "12345678" %}
+                        <option value="Semester {{ number }}"
+                            {% if form.semester_name.value == "Semester "|add:number %}
+                                selected
+                            {% elif semester.semester_name == "Semester "|add:number %}
+                                selected
+                            {% endif %}
+                        >
+                            Semester {{ number }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+
+                {% for error in form.semester_name.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+            </div>
+
+            <!-- START AND END DATE -->
+            <div class="semester-date-grid">
+
+                <div class="semester-form-group">
+                    <label for="id_start_date">Semester Start Date</label>
+
+                    <input
+                        type="date"
+                        name="start_date"
+                        id="id_start_date"
+                        value="{{ form.start_date.value|default_if_none:'' }}"
+                        required
+                    >
+
+                    {% for error in form.start_date.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <div class="semester-form-group">
+                    <label for="id_end_date">Semester End Date</label>
+
+                    <input
+                        type="date"
+                        name="end_date"
+                        id="id_end_date"
+                        value="{{ form.end_date.value|default_if_none:'' }}"
+                        required
+                    >
+
+                    {% for error in form.end_date.errors %}
+                        <small class="field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <button type="submit" class="semester-save-button">
+                Save Semester Settings
+            </button>
+
+        </form>
+    </div>
+
+    <!-- CURRENT SEMESTER -->
+    {% if semester %}
+
+    <div class="current-semester-card">
+
+        <div class="current-semester-heading">
+            <div>
+                <p class="semester-eyebrow">YOUR CURRENT CONFIGURATION</p>
+                <h2>Current Semester</h2>
+            </div>
+
+            <span class="semester-active-badge">Saved</span>
+        </div>
+
+        <div class="current-semester-details">
+
+            <div class="semester-detail">
+                <span>Selected Semester</span>
+                <h3>{{ semester.semester_name }}</h3>
+            </div>
+
+            <div class="semester-detail">
+                <span>Starting Date</span>
+                <h3>{{ semester.start_date|date:"d M Y" }}</h3>
+            </div>
+
+            <div class="semester-detail">
+                <span>Ending Date</span>
+                <h3>{{ semester.end_date|date:"d M Y" }}</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

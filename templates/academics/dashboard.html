@@ -1,0 +1,171 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <!-- WELCOME SECTION -->
+    <section class="dashboard-hero">
+        <div>
+            <p class="dashboard-eyebrow">YOUR ACADEMIC OVERVIEW</p>
+
+            <h1>
+                Hello, {{ user.first_name|default:user.username }} 👋
+            </h1>
+
+            <p class="hero-description">
+                Welcome back! Here's an overview of your academic progress.
+            </p>
+        </div>
+
+        <a href="/attendance/" class="hero-button">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <path d="m8 12 3 3 5-6"/>
+            </svg>
+            Mark Attendance
+        </a>
+    </section>
+
+
+    <!-- SUMMARY CARDS -->
+    <section class="dashboard-stats">
+
+        <article class="dashboard-stat-card">
+            <div class="stat-icon purple-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5z"/>
+                    <path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/>
+                </svg>
+            </div>
+            <p>Subjects</p>
+            <h2>{{ subjects|length }}</h2>
+            <span class="stat-caption">Registered subjects</span>
+        </article>
+
+        <article class="dashboard-stat-card">
+            <div class="stat-icon blue-icon">
+                <svg viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="18" height="18" rx="3"/>
+                    <path d="m8 12 3 3 5-6"/>
+                </svg>
+            </div>
+            <p>Attendance Tracked</p>
+            <h2>{{ attendance|length }}</h2>
+            <span class="stat-caption">Subjects tracked</span>
+        </article>
+
+        <article class="dashboard-stat-card">
+            <div class="stat-icon green-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M4 19V5M4 19h17"/>
+                    <rect x="7" y="11" width="3" height="5"/>
+                    <rect x="13" y="7" width="3" height="9"/>
+                    <rect x="19" y="3" width="3" height="13"/>
+                </svg>
+            </div>
+            <p>Internal Marks Average</p>
+            <h2>{% if marks_avg %}{{ marks_avg }}{% else %}—{% endif %}</h2>
+            <span class="stat-caption">Academic performance</span>
+        </article>
+
+        <article class="dashboard-stat-card">
+            <div class="stat-icon orange-icon">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+            </div>
+            <p>Attendance Target</p>
+            <h2>85%</h2>
+            <span class="stat-caption">Minimum attendance target</span>
+        </article>
+
+    </section>
+
+
+    <!-- SUBJECT-WISE ATTENDANCE -->
+    <section class="dashboard-section">
+
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="section-eyebrow">TRACK YOUR PROGRESS</p>
+                <h2>Subject-wise Attendance</h2>
+                <p>Keep track of your attendance in every subject.</p>
+            </div>
+
+            <a href="/attendance/" class="section-link">
+                View All →
+            </a>
+        </div>
+
+        <div class="attendance-dashboard-card">
+
+            {% for row in attendance %}
+
+            <div class="dashboard-attendance-row">
+
+                <div class="attendance-subject">
+                    <div class="subject-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5z"/>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h3>{{ row.subject.name }}</h3>
+                        <p>
+                            {{ row.attended }} attended /
+                            {{ row.total }} classes
+                        </p>
+                    </div>
+                </div>
+
+                <div class="attendance-progress-area">
+
+                    <div class="attendance-progress-track">
+                        <div
+                            class="attendance-progress-fill {% if row.safe %}progress-safe{% else %}progress-risk{% endif %}"
+                            style="width: {{ row.percentage }}%;">
+                        </div>
+                    </div>
+
+                    <strong>{{ row.percentage }}%</strong>
+
+                </div>
+
+                <span class="attendance-status {% if row.safe %}status-safe{% else %}status-risk{% endif %}">
+                    {% if row.safe %}
+                        On Track
+                    {% else %}
+                        Below 85%
+                    {% endif %}
+                </span>
+
+            </div>
+
+            {% empty %}
+
+            <div class="dashboard-empty">
+                <div class="empty-icon">📚</div>
+                <h3>No attendance records yet</h3>
+                <p>Add subjects and record attendance to see your progress.</p>
+                <a href="/attendance/">Go to Attendance →</a>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="dashboard-footer">
+        Made for students, with Acadly 💜
+    </footer>
+
+</div>
+
+{% endblock %}

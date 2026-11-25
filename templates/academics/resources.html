@@ -1,0 +1,260 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Study Materials | Acadly{% endblock %}
+
+{% block content %}
+
+<style>
+.resources-page {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px 12px 40px;
+}
+
+.resources-header {
+    margin-bottom: 25px;
+}
+
+.resources-header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.resources-header p {
+    color: var(--muted, #777);
+}
+
+.resource-upload,
+.resource-library {
+    background: var(--card-bg, white);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 24px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+    margin: 0;
+}
+
+.upload-info {
+    background: rgba(59, 130, 246, 0.08);
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 18px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.upload-form p {
+    margin-bottom: 16px;
+}
+
+.upload-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.upload-form input,
+.upload-form select {
+    width: 100%;
+    max-width: 100%;
+    padding: 11px;
+    border: 1px solid var(--border, #ddd);
+    border-radius: 9px;
+    box-sizing: border-box;
+}
+
+.upload-button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary, #2563eb);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.upload-button:hover {
+    opacity: 0.9;
+}
+
+.resource-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.resource-item {
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    padding: 17px;
+    min-width: 0;
+}
+
+.resource-item h3 {
+    font-size: 16px;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.resource-category {
+    display: inline-block;
+    background: rgba(59, 130, 246, 0.1);
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.resource-subject {
+    color: var(--muted, #777);
+    font-size: 13px;
+    margin-bottom: 13px;
+}
+
+.file-link {
+    display: inline-block;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--primary, #2563eb);
+    padding: 9px 12px;
+    border: 1px solid var(--primary, #2563eb);
+    border-radius: 8px;
+}
+
+.empty-resources {
+    text-align: center;
+    padding: 35px 15px;
+    color: var(--muted, #777);
+}
+
+@media (max-width: 650px) {
+    .resources-page {
+        padding: 12px 8px 30px;
+    }
+
+    .resources-header h1 {
+        font-size: 23px;
+    }
+
+    .resource-upload,
+    .resource-library {
+        padding: 16px;
+    }
+
+    .resource-list {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="resources-page">
+
+    <!-- HEADER -->
+
+    <div class="resources-header">
+        <h1>Study Materials</h1>
+        <p>
+            Your personal academic library. Keep all your notes,
+            textbooks and question papers in one place.
+        </p>
+    </div>
+
+
+    <!-- UPLOAD SECTION -->
+
+    <section class="resource-upload">
+
+        <div class="section-heading">
+            <h2>📤 Add Study Material</h2>
+        </div>
+
+        <div class="upload-info">
+            <strong>Received a file on WhatsApp?</strong><br>
+            Download the file or use your phone's Share option
+            to save it to Acadly using the file picker.
+        </div>
+
+        <form method="post"
+              enctype="multipart/form-data"
+              class="upload-form">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="upload-button">
+                Upload to My Library
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- SAVED MATERIALS -->
+
+    <section class="resource-library">
+
+        <div class="section-heading">
+            <h2>📚 My Study Library</h2>
+        </div>
+
+        {% if items %}
+
+            <div class="resource-list">
+
+                {% for x in items %}
+
+                    <div class="resource-item">
+
+                        <h3>{{ x.file.name|cut:"resources/" }}</h3>
+
+                        <span class="resource-category">
+                            {{ x.category }}
+                        </span>
+
+                        <p class="resource-subject">
+                            Subject: {{ x.subject.name }}
+                        </p>
+
+                        <a href="{{ x.file.url }}"
+                           target="_blank"
+                           rel="noopener"
+                           class="file-link">
+                            Open / Download
+                        </a>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-resources">
+                <h3>📂 Your library is empty</h3>
+                <p>Upload your first study material to get started.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

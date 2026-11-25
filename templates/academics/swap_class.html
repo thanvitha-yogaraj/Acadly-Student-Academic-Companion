@@ -1,0 +1,211 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Timetable | Acadly{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>My Timetable</h1>
+    <p class="muted">
+        Upload your weekly timetable and let Acadly organise your classes automatically.
+    </p>
+</div>
+
+<!-- 1. UPLOAD WEEKLY TIMETABLE -->
+
+<div class="card">
+    <h2>1. Upload Weekly Timetable</h2>
+
+    <p>
+        Upload your college timetable as an image or PDF.
+        Acadly will extract the timetable text and prepare a preview for you to verify.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit" name="upload_timetable" class="primary">
+            Upload and Extract Timetable
+        </button>
+    </form>
+</div>
+
+
+<!-- 2. EXTRACTED INFORMATION -->
+
+{% if extracted %}
+<div class="card">
+    <h2>2. Extracted Timetable Information</h2>
+
+    <p class="muted">
+        This is the text recognised from your uploaded timetable.
+    </p>
+
+    <details>
+        <summary>View extracted OCR text</summary>
+
+        <pre style="white-space: pre-wrap; overflow-x: auto;">{{ extracted }}</pre>
+    </details>
+</div>
+{% endif %}
+
+
+<!-- 3. VERIFY TIMETABLE -->
+
+{% if preview_entries %}
+<div class="card">
+    <h2>3. Verify Your Timetable</h2>
+
+    <p>
+        Check the classes before saving. Confirm only when the subjects,
+        days, periods and batches are correct.
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Time</th>
+                    <th>Subject</th>
+                    <th>Batch</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in preview_entries %}
+                <tr>
+                    <td>{{ item.day }}</td>
+
+                    <td>
+                        {{ item.start_time }} - {{ item.end_time }}
+                    </td>
+
+                    <td>{{ item.subject }}</td>
+
+                    <td>{{ item.batch }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="upload_id"
+            value="{{ preview_upload_id }}"
+        >
+
+        <button type="submit" name="confirm_timetable" class="primary">
+            Confirm and Save Timetable
+        </button>
+    </form>
+</div>
+{% endif %}
+
+
+<!-- TIMETABLE ERROR -->
+
+{% if preview_error %}
+<div class="card">
+    <h2>Timetable Needs Review</h2>
+
+    <p>{{ preview_error }}</p>
+
+    <p class="muted">
+        Please check the uploaded timetable before confirming it.
+    </p>
+</div>
+{% endif %}
+
+
+<!-- 4. SAVED ATTENDANCE -->
+
+<div class="card">
+    <h2>4. My Saved Attendance</h2>
+
+    <p class="muted">
+        All attendance records saved through Mark Attendance
+        and Extra Class Attendance appear here.
+    </p>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Subject</th>
+                    <th>Period</th>
+                    <th>Attendance Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in saved_attendance %}
+                <tr>
+                    <td>{{ record.date|date:"d M Y" }}</td>
+
+                    <td>
+                        {{ record.subject.name }}
+                    </td>
+
+                    <td>
+                        {% if record.timetable_entry %}
+                            {{ record.timetable_entry.period }}
+                        {% elif record.extra_class %}
+                            {{ record.extra_class.period }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.status == "P" %}
+                            <span class="badge success">Present</span>
+                        {% elif record.status == "A" %}
+                            <span class="badge danger">Absent</span>
+                        {% else %}
+                            {{ record.status }}
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4">
+                        No attendance records saved yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<!-- 5. UPLOADED TIMETABLES -->
+
+<div class="card">
+    <h2>5. Uploaded Timetables</h2>
+
+    {% for upload in uploads %}
+        <p>
+            <a href="{{ upload.file.url }}" target="_blank" rel="noopener">
+                {{ upload.file.name }}
+            </a>
+
+            <span class="muted">
+                — {{ upload.uploaded_at }}
+            </span>
+        </p>
+    {% empty %}
+        <p>No timetable files uploaded yet.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}
