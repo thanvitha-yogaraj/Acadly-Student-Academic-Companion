@@ -10,3 +10,4 @@ pdf2image>=1.17
 python-dotenv>=1.0
 gunicorn
 whitenoise
+psycopg[binary]>=3.2,<4
