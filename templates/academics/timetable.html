@@ -4,17 +4,59 @@
 {% block title %}Timetable | Acadly{% endblock %}
 
 {% block content %}
+<!-- SEMESTER SETTINGS -->
+<div class="card">
+    <h2>Semester Settings</h2>
 
+    <p class="muted">
+        Set your current semester and academic dates.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ semester_form.as_p }}
+
+        <button
+            type="submit"
+            name="save_semester_settings"
+            class="btn btn-primary"
+        >
+            Save Semester Settings
+        </button>
+    </form>
+</div>
 <div class="page-header">
     <h1>My Timetable</h1>
     <p class="muted">
-        Upload, preview, confirm and manage your weekly timetable.
+        Manage your semester settings and weekly timetable.
     </p>
 </div>
 
-<!-- Upload timetable -->
+<!-- SEMESTER SETTINGS -->
 <div class="card">
-    <h2>1. Upload Weekly Timetable</h2>
+    <h2>Semester Settings</h2>
+
+    <p class="muted">
+        Select your current semester and set its starting and ending dates.
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ semester_form.as_p }}
+
+        <button type="submit"
+                name="save_semester_settings"
+                class="primary">
+            Save Semester Settings
+        </button>
+    </form>
+</div>
+
+<!-- UPLOAD TIMETABLE -->
+<div class="card">
+    <h2> Upload / Update Weekly Timetable</h2>
 
     <p class="muted">
         Upload your college timetable as an image or PDF.
@@ -25,16 +67,18 @@
 
         {{ form.as_p }}
 
-        <button type="submit" name="upload_timetable" class="primary">
+        <button type="submit"
+                name="upload_timetable"
+                class="primary">
             Upload and Extract Timetable
         </button>
     </form>
 </div>
 
-<!-- Extracted OCR text -->
+<!-- EXTRACTED OCR TEXT -->
 {% if extracted %}
 <div class="card">
-    <h2>2. Extracted Timetable Information</h2>
+    <h2> Extracted Timetable Information</h2>
 
     <p class="muted">
         Check the text recognised from your uploaded timetable.
@@ -42,15 +86,16 @@
 
     <details>
         <summary>View extracted OCR text</summary>
+
         <pre style="white-space:pre-wrap; overflow-x:auto;">{{ extracted }}</pre>
     </details>
 </div>
 {% endif %}
 
-<!-- Preview -->
+<!-- PREVIEW -->
 {% if preview_entries %}
 <div class="card">
-    <h2>3. Verify Your Timetable</h2>
+    <h2> Verify Your Timetable</h2>
 
     <p class="muted">
         Check the subjects, days, periods, timings and batches before confirming.
@@ -82,38 +127,47 @@
 
     <form method="POST"
           onsubmit="return confirm('Are you sure you want to confirm and save this timetable?');">
+
         {% csrf_token %}
 
-        <input type="hidden" name="upload_id" value="{{ preview_upload_id }}">
+        <input type="hidden"
+               name="upload_id"
+               value="{{ preview_upload_id }}">
 
-        <button type="submit" name="confirm_timetable" class="primary">
+        <button type="submit"
+                name="confirm_timetable"
+                class="primary">
             Confirm and Save Timetable
         </button>
     </form>
 </div>
 {% endif %}
 
-<!-- Preview error -->
+<!-- PREVIEW ERROR -->
 {% if preview_error %}
 <div class="card">
     <h2>Timetable Needs Review</h2>
+
     <p>{{ preview_error }}</p>
+
     <p class="muted">
         Please check the uploaded timetable before confirming it.
     </p>
 </div>
 {% endif %}
 
-<!-- Uploaded timetable files -->
+<!-- UPLOADED TIMETABLE FILES -->
 <div class="card">
-    <h2>4. Uploaded Timetables</h2>
+    <h2> Uploaded Timetables</h2>
 
     {% for upload in uploads %}
 
     <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 0; border-bottom:1px solid #e5e7eb;">
 
         <div>
-            <a href="{{ upload.file.url }}" target="_blank" rel="noopener">
+            <a href="{{ upload.file.url }}"
+               target="_blank"
+               rel="noopener">
                 {{ upload.file.name }}
             </a>
 
@@ -124,12 +178,12 @@
 
         <form method="POST"
               action="{% url 'delete_timetable_upload' upload.id %}"
-              onsubmit="return confirm('Are you sure you want to delete this uploaded timetable file?');">
+              onsubmit="return confirm('Deleting this timetable will clear all timetable data. Your previous attendance records will be preserved. Continue?');">
 
             {% csrf_token %}
 
             <button type="submit" class="danger">
-                Delete Upload
+                Delete Timetable
             </button>
         </form>
 
@@ -140,24 +194,43 @@
     {% endfor %}
 </div>
 
-<!-- Active timetable -->
+<!-- ACTIVE TIMETABLE -->
 <div class="card">
-    <h2>5. Remove Active Timetable</h2>
+    <h2> Active Timetable</h2>
+
+    {% if entries %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Day</th>
+                    <th>Period</th>
+                    <th>Time</th>
+                    <th>Subject</th>
+                    <th>Batch</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.day }}</td>
+                    <td>{{ entry.period }}</td>
+                    <td>{{ entry.start_time }} - {{ entry.end_time }}</td>
+                    <td>{{ entry.subject }}</td>
+                    <td>{{ entry.batch }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p class="muted">No active timetable available.</p>
+    {% endif %}
 
     <p class="muted">
-        This removes the timetable from your active schedule. It does not delete your saved attendance history.
+        Deleting the timetable preserves your previous attendance history.
     </p>
-
-    <form method="POST"
-          action="{% url 'clear_active_timetable' %}"
-          onsubmit="return confirm('Are you sure you want to remove your active timetable? Your attendance history will be preserved.');">
-
-        {% csrf_token %}
-
-        <button type="submit" class="danger">
-            Clear Active Timetable
-        </button>
-    </form>
 </div>
 
 {% endblock %}

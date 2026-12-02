@@ -6,29 +6,22 @@ from . import views
 
 urlpatterns = [
 
-    # ==========================================
     # DASHBOARD
-    # ==========================================
     path("", views.dashboard, name="dashboard"),
-    path(
-    "service-worker.js",
-    views.service_worker,
-    name="service_worker"
-),
 
-    # ==========================================
+    path(
+        "service-worker.js",
+        views.service_worker,
+        name="service_worker"
+    ),
+
     # REGISTRATION
-    # ==========================================
     path("register/", views.register, name="register"),
 
-    # ==========================================
     # ATTENDANCE
-    # ==========================================
     path("attendance/", views.attendance_page, name="attendance"),
 
-    # ==========================================
     # SUBJECTS
-    # ==========================================
     path("subjects/", views.subjects, name="subjects"),
 
     path(
@@ -37,9 +30,7 @@ urlpatterns = [
         name="delete_subject",
     ),
 
-    # ==========================================
     # INTERNAL MARKS
-    # ==========================================
     path("marks/", views.marks, name="marks"),
 
     path(
@@ -54,14 +45,10 @@ urlpatterns = [
         name="delete_mark",
     ),
 
-    # ==========================================
     # STUDY RESOURCES
-    # ==========================================
     path("resources/", views.resources, name="resources"),
 
-    # ==========================================
     # TIMETABLE
-    # ==========================================
     path("timetable/", views.timetable, name="timetable"),
 
     path(
@@ -76,36 +63,28 @@ urlpatterns = [
         name="clear_active_timetable",
     ),
 
-    # ==========================================
     # SEMESTER SETTINGS
-    # ==========================================
     path(
         "semester/",
         views.semester_settings,
         name="semester_settings",
     ),
 
-    # ==========================================
     # CLASS SWAP
-    # ==========================================
     path(
         "swap-class/",
         views.swap_class,
         name="swap_class",
     ),
 
-    # ==========================================
     # SGPA / CGPA CALCULATOR
-    # ==========================================
     path(
         "calculator/",
         views.calculator,
         name="calculator",
     ),
 
-    # ==========================================
     # WINDOWS HELPER
-    # ==========================================
     path(
         "helper/generate-token/",
         views.generate_upload_token,
@@ -118,9 +97,32 @@ urlpatterns = [
         name="helper_upload_resource",
     ),
 
-    # ==========================================
+    # PASSWORD RESET
+    path(
+        "password-reset/",
+        auth_views.PasswordResetView.as_view(),
+        name="password_reset",
+    ),
+
+    path(
+        "password-reset/done/",
+        auth_views.PasswordResetDoneView.as_view(),
+        name="password_reset_done",
+    ),
+
+    path(
+        "password-reset/confirm/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(),
+        name="password_reset_confirm",
+    ),
+
+    path(
+        "password-reset/complete/",
+        auth_views.PasswordResetCompleteView.as_view(),
+        name="password_reset_complete",
+    ),
+
     # LOGIN
-    # ==========================================
     path(
         "login/",
         auth_views.LoginView.as_view(
@@ -129,9 +131,7 @@ urlpatterns = [
         name="login",
     ),
 
-    # ==========================================
     # LOGOUT
-    # ==========================================
     path(
         "logout/",
         auth_views.LogoutView.as_view(
@@ -140,51 +140,7 @@ urlpatterns = [
         name="logout",
     ),
 
-    
-# ==========================================
-# FORGOT PASSWORD
-# ==========================================
-
-path(
-    "password-reset/",
-    auth_views.PasswordResetView.as_view(
-        template_name="registration/password_reset_form.html",
-        email_template_name="registration/password_reset_email.html",
-        subject_template_name="registration/password_reset_subject.txt",
-    ),
-    name="password_reset",
-),
-
-path(
-    "password-reset/done/",
-    auth_views.PasswordResetDoneView.as_view(
-        template_name="registration/password_reset_done.html"
-    ),
-    name="password_reset_done",
-),
-
-path(
-    "password-reset/confirm/<uidb64>/<token>/",
-    auth_views.PasswordResetConfirmView.as_view(
-        template_name="registration/password_reset_confirm.html",
-        success_url="/password-reset/complete/"
-    ),
-    name="password_reset_confirm",
-),
-
-path(
-    "password-reset/complete/",
-    auth_views.PasswordResetCompleteView.as_view(
-        template_name="registration/password_reset_complete.html"
-    ),
-    name="password_reset_complete",
-),
-
-   
-
-    # ==========================================
-    # ACADLY NOTIFICATIONS
-    # ==========================================
+    # NOTIFICATIONS
     path(
         "notifications/",
         views.notification_list,

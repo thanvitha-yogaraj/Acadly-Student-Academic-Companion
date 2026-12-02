@@ -1,211 +1,353 @@
 
 {% extends 'base.html' %}
 
-{% block title %}My Timetable | Acadly{% endblock %}
+{% block title %}Swap Class | Acadly{% endblock %}
 
 {% block content %}
 
 <div class="page-header">
-    <h1>My Timetable</h1>
+    <h1>Swap Class</h1>
     <p class="muted">
-        Upload your weekly timetable and let Acadly organise your classes automatically.
+        Manage class swaps and extra classes in Acadly.
     </p>
 </div>
 
-<!-- 1. UPLOAD WEEKLY TIMETABLE -->
+<!-- SELECTED DATE -->
 
 <div class="card">
-    <h2>1. Upload Weekly Timetable</h2>
+    <h2>Selected Date</h2>
 
     <p>
-        Upload your college timetable as an image or PDF.
-        Acadly will extract the timetable text and prepare a preview for you to verify.
+        <strong>{{ selected_date|date:"l, d F Y" }}</strong>
     </p>
 
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        {{ form.as_p }}
-
-        <button type="submit" name="upload_timetable" class="primary">
-            Upload and Extract Timetable
-        </button>
-    </form>
+    <a href="{% url 'attendance' %}?date={{ selected_date|date:'Y-m-d' }}">
+        ← Back to Attendance
+    </a>
 </div>
 
 
-<!-- 2. EXTRACTED INFORMATION -->
+<!-- EXISTING CLASS DETAILS -->
 
-{% if extracted %}
+{% if entry %}
+
 <div class="card">
-    <h2>2. Extracted Timetable Information</h2>
+    <h2>1. Swap Existing Class</h2>
+
+    <p>
+        <strong>Original Subject:</strong>
+        {{ entry.subject.name }}
+    </p>
+
+    <p>
+        <strong>Day:</strong>
+        {{ entry.day }}
+    </p>
+
+    <p>
+        <strong>Period:</strong>
+        {{ entry.period }}
+    </p>
+
+    <p>
+        <strong>Time:</strong>
+        {{ entry.start_time|time:"h:i A" }}
+        -
+        {{ entry.end_time|time:"h:i A" }}
+    </p>
+
+    {% if existing_swap %}
+
+        <div class="notice">
+            <strong>Class Already Swapped</strong>
+
+            <p>
+                Replacement Subject:
+                {{ existing_swap.replacement_subject.name }}
+            </p>
+        </div>
+
+    {% endif %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input type="hidden" name="action" value="swap_class">
+
+        <input type="hidden" name="entry_id" value="{{ entry.id }}">
+
+        <input
+            type="hidden"
+            name="date"
+            value="{{ selected_date|date:'Y-m-d' }}"
+        >
+
+        <label for="replacement_subject">
+            <strong>Select Replacement Subject</strong>
+        </label>
+
+        <select
+            name="replacement_subject"
+            id="replacement_subject"
+            required
+            style="width:100%;padding:12px;margin:10px 0;"
+        >
+
+            <option value="">-- Choose Subject --</option>
+
+            {% for subject in subjects %}
+
+                <option
+                    value="{{ subject.id }}"
+                    {% if existing_swap and existing_swap.replacement_subject_id == subject.id %}
+                        selected
+                    {% endif %}
+                >
+                    {{ subject.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="primary">
+            {% if existing_swap %}
+                Update Class Swap
+            {% else %}
+                Save Class Swap
+            {% endif %}
+        </button>
+
+    </form>
 
     <p class="muted">
-        This is the text recognised from your uploaded timetable.
+        The original timetable will remain unchanged.
+        The replacement subject will be used for attendance on this date.
     </p>
 
-    <details>
-        <summary>View extracted OCR text</summary>
-
-        <pre style="white-space: pre-wrap; overflow-x: auto;">{{ extracted }}</pre>
-    </details>
 </div>
+
+{% else %}
+
+<div class="card">
+    <h2>Swap Existing Class</h2>
+
+    <p class="muted">
+        No existing timetable class was selected.
+        You can still add an extra class below.
+    </p>
+</div>
+
 {% endif %}
 
 
-<!-- 3. VERIFY TIMETABLE -->
+<!-- ADD EXTRA CLASS -->
 
-{% if preview_entries %}
 <div class="card">
-    <h2>3. Verify Your Timetable</h2>
 
-    <p>
-        Check the classes before saving. Confirm only when the subjects,
-        days, periods and batches are correct.
+    <h2>2. Add Extra Class</h2>
+
+    <p class="muted">
+        Add an additional class for the selected date.
     </p>
 
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Day</th>
-                    <th>Time</th>
-                    <th>Subject</th>
-                    <th>Batch</th>
-                </tr>
-            </thead>
+    <form method="POST">
 
-            <tbody>
-                {% for item in preview_entries %}
-                <tr>
-                    <td>{{ item.day }}</td>
-
-                    <td>
-                        {{ item.start_time }} - {{ item.end_time }}
-                    </td>
-
-                    <td>{{ item.subject }}</td>
-
-                    <td>{{ item.batch }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-
-    <form method="post">
         {% csrf_token %}
 
         <input
             type="hidden"
-            name="upload_id"
-            value="{{ preview_upload_id }}"
+            name="action"
+            value="add_extra_class"
         >
 
-        <button type="submit" name="confirm_timetable" class="primary">
-            Confirm and Save Timetable
+        <input
+            type="hidden"
+            name="date"
+            value="{{ selected_date|date:'Y-m-d' }}"
+        >
+
+        <label for="extra_subject">
+            <strong>Subject</strong>
+        </label>
+
+        <select
+            name="extra_subject"
+            id="extra_subject"
+            required
+            style="width:100%;padding:12px;margin:10px 0;"
+        >
+
+            <option value="">-- Choose Subject --</option>
+
+            {% for subject in subjects %}
+
+                <option value="{{ subject.id }}">
+                    {{ subject.name }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+
+        <label for="extra_period">
+            <strong>Period Number</strong>
+        </label>
+
+        <input
+            type="number"
+            name="extra_period"
+            id="extra_period"
+            min="1"
+            required
+            style="width:100%;padding:12px;margin:10px 0;"
+        >
+
+
+        <label for="extra_start_time">
+            <strong>Start Time</strong>
+        </label>
+
+        <input
+            type="time"
+            name="extra_start_time"
+            id="extra_start_time"
+            required
+            style="width:100%;padding:12px;margin:10px 0;"
+        >
+
+
+        <label for="extra_end_time">
+            <strong>End Time</strong>
+        </label>
+
+        <input
+            type="time"
+            name="extra_end_time"
+            id="extra_end_time"
+            required
+            style="width:100%;padding:12px;margin:10px 0;"
+        >
+
+        <button type="submit" class="primary">
+            Add Extra Class
         </button>
+
     </form>
-</div>
-{% endif %}
 
-
-<!-- TIMETABLE ERROR -->
-
-{% if preview_error %}
-<div class="card">
-    <h2>Timetable Needs Review</h2>
-
-    <p>{{ preview_error }}</p>
-
-    <p class="muted">
-        Please check the uploaded timetable before confirming it.
-    </p>
-</div>
-{% endif %}
-
-
-<!-- 4. SAVED ATTENDANCE -->
-
-<div class="card">
-    <h2>4. My Saved Attendance</h2>
-
-    <p class="muted">
-        All attendance records saved through Mark Attendance
-        and Extra Class Attendance appear here.
-    </p>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Subject</th>
-                    <th>Period</th>
-                    <th>Attendance Status</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for record in saved_attendance %}
-                <tr>
-                    <td>{{ record.date|date:"d M Y" }}</td>
-
-                    <td>
-                        {{ record.subject.name }}
-                    </td>
-
-                    <td>
-                        {% if record.timetable_entry %}
-                            {{ record.timetable_entry.period }}
-                        {% elif record.extra_class %}
-                            {{ record.extra_class.period }}
-                        {% else %}
-                            -
-                        {% endif %}
-                    </td>
-
-                    <td>
-                        {% if record.status == "P" %}
-                            <span class="badge success">Present</span>
-                        {% elif record.status == "A" %}
-                            <span class="badge danger">Absent</span>
-                        {% else %}
-                            {{ record.status }}
-                        {% endif %}
-                    </td>
-                </tr>
-
-                {% empty %}
-                <tr>
-                    <td colspan="4">
-                        No attendance records saved yet.
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
 </div>
 
 
-<!-- 5. UPLOADED TIMETABLES -->
+<!-- EXTRA CLASSES LIST -->
 
 <div class="card">
-    <h2>5. Uploaded Timetables</h2>
 
-    {% for upload in uploads %}
-        <p>
-            <a href="{{ upload.file.url }}" target="_blank" rel="noopener">
-                {{ upload.file.name }}
-            </a>
+    <h2>3. Extra Classes</h2>
 
-            <span class="muted">
-                — {{ upload.uploaded_at }}
-            </span>
-        </p>
+    {% for extra in extra_classes %}
+
+        <div class="card">
+
+            <h3>{{ extra.subject.name }}</h3>
+
+            <p>
+                <strong>Period:</strong>
+                {{ extra.period }}
+            </p>
+
+            <p>
+                <strong>Time:</strong>
+                {{ extra.start_time|time:"h:i A" }}
+                -
+                {{ extra.end_time|time:"h:i A" }}
+            </p>
+
+            {% if extra.attendance_record %}
+
+                {% if extra.attendance_record.status == "P" %}
+
+                    <p style="color:green;font-weight:bold;">
+                        Attendance: Present
+                    </p>
+
+                {% else %}
+
+                    <p style="color:red;font-weight:bold;">
+                        Attendance: Absent
+                    </p>
+
+                {% endif %}
+
+            {% else %}
+
+                <p class="muted">
+                    Attendance not marked yet.
+                </p>
+
+            {% endif %}
+
+
+            <form method="POST" style="display:flex;gap:10px;flex-wrap:wrap;">
+
+                {% csrf_token %}
+
+                <input
+                    type="hidden"
+                    name="action"
+                    value="mark_extra_attendance"
+                >
+
+                <input
+                    type="hidden"
+                    name="extra_class_id"
+                    value="{{ extra.id }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="date"
+                    value="{{ selected_date|date:'Y-m-d' }}"
+                >
+
+                <button
+                    type="submit"
+                    name="status"
+                    value="P"
+                    class="primary"
+                >
+                    Present
+                </button>
+
+                <button
+                    type="submit"
+                    name="status"
+                    value="A"
+                    class="danger"
+                >
+                    Absent
+                </button>
+
+            </form>
+
+        </div>
+
     {% empty %}
-        <p>No timetable files uploaded yet.</p>
+
+        <p class="muted">
+            No extra classes added for this date.
+        </p>
+
     {% endfor %}
+
+</div>
+
+
+<div class="card">
+    <a href="{% url 'attendance' %}?date={{ selected_date|date:'Y-m-d' }}">
+        ← Return to Attendance
+    </a>
 </div>
 
 {% endblock %}

@@ -1,1 +1,70 @@
-{% extends 'base.html' %}{% block title %}Register | Acadly{% endblock %}{% block content %}<section class="form-card"><h1>Create your Acadly account</h1><p class="muted">Keep your academic life organized.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button class="primary">Create account</button></form><p>Already registered? <a href="/login/">Log in</a></p></section>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block title %}Register | Acadly{% endblock %}
+
+{% block content %}
+
+<section class="form-card">
+
+    <h1>Create your Acadly account</h1>
+
+    <p class="muted">
+        Keep your academic life organized.
+    </p>
+
+    <!-- Django messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Form-wide errors -->
+    {% if form.non_field_errors %}
+        <div class="alert error">
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'register' %}">
+        {% csrf_token %}
+
+        {% for field in form %}
+
+            <p>
+                {{ field.label_tag }}
+
+                {{ field }}
+
+                {% if field.help_text %}
+                    <small>{{ field.help_text }}</small>
+                {% endif %}
+
+                {% for error in field.errors %}
+                    <small class="error" style="color: red;">
+                        {{ error }}
+                    </small>
+                {% endfor %}
+            </p>
+
+        {% endfor %}
+
+        <button type="submit" class="primary">
+            Create account
+        </button>
+
+    </form>
+
+    <p>
+        Already registered?
+        <a href="/login/">Log in</a>
+    </p>
+
+</section>
+
+{% endblock %}

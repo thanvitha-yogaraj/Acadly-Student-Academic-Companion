@@ -184,17 +184,32 @@ class TimetableEntry(models.Model):
     ]
 
     student = models.ForeignKey(User, on_delete=models.CASCADE)
-    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)
+
+    subject = models.ForeignKey(
+        Subject,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+    )
+
+    activity_name = models.CharField(
+        max_length=150,
+        blank=True,
+        default="",
+    )
+
     batch = models.CharField(max_length=20, choices=BATCH_CHOICES)
     day = models.CharField(max_length=15, choices=DAY_CHOICES)
     period = models.PositiveSmallIntegerField()
+
     start_time = models.TimeField(null=True, blank=True)
     end_time = models.TimeField(null=True, blank=True)
 
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
-        return f"{self.batch} - {self.day} - {self.subject.name}"
+        name = self.subject.name if self.subject else self.activity_name
+        return f"{self.batch} - {self.day} - {name}"
 
 
 class ClassAttendance(models.Model):
@@ -243,6 +258,10 @@ class ClassAttendance(models.Model):
 
     def __str__(self):
         return f"{self.subject.name} - {self.date} - {self.status}"
+
+
+
+
 
 
 class ClassSwap(models.Model):

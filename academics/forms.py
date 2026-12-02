@@ -213,7 +213,23 @@ class InternalMarkForm(forms.ModelForm):
         return instance
 
 
+
 class SemesterForm(forms.ModelForm):
+
+    semester_name = forms.ChoiceField(
+        choices=[
+            ("1st Semester", "1st Semester"),
+            ("2nd Semester", "2nd Semester"),
+            ("3rd Semester", "3rd Semester"),
+            ("4th Semester", "4th Semester"),
+            ("5th Semester", "5th Semester"),
+            ("6th Semester", "6th Semester"),
+            ("7th Semester", "7th Semester"),
+            ("8th Semester", "8th Semester"),
+        ],
+        widget=forms.Select(),
+    )
+
     class Meta:
         model = Semester
         fields = [
@@ -233,6 +249,7 @@ class SemesterForm(forms.ModelForm):
 
     def clean(self):
         cleaned_data = super().clean()
+
         start = cleaned_data.get("start_date")
         end = cleaned_data.get("end_date")
 
@@ -242,6 +259,7 @@ class SemesterForm(forms.ModelForm):
             )
 
         return cleaned_data
+
 
 
 class ClassSwapForm(forms.ModelForm):
